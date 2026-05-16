@@ -77,8 +77,10 @@ export default function TypingSandbox() {
 
   // Initialization & Auto-Login
   useEffect(() => {
-    const storedUser = localStorage.getItem("current_user");
-    if (storedUser) setUserName(storedUser);
+    if (typeof window !== "undefined") {
+      const storedUser = localStorage.getItem("current_user");
+      if (storedUser) setUserName(storedUser);
+    }
     setTargetSentence(generateSentence(35));
     setIsInitializing(false);
   }, []);
@@ -92,6 +94,7 @@ export default function TypingSandbox() {
 
   // Fetch History when Metrics or Refiner tab is active
   useEffect(() => {
+    if (typeof window === "undefined") return;
     if (activeTab === "metrics" && userName) {
       const key = `typing_history_${userName}`;
       const stored = localStorage.getItem(key);
@@ -231,6 +234,7 @@ export default function TypingSandbox() {
 
   // Save to LocalStorage on Finish
   useEffect(() => {
+    if (typeof window === "undefined") return;
     if (endTime && userName) {
       // Calculate failed words based on mistake indices
       const words = targetSentence.split(" ");
@@ -308,7 +312,9 @@ export default function TypingSandbox() {
       
       const updatedHistory = history.map(h => h.id === sessionData.id ? { ...h, aiAnalysis: data } : h);
       setHistory(updatedHistory);
-      localStorage.setItem(`typing_history_${userName}`, JSON.stringify(updatedHistory));
+      if (typeof window !== "undefined") {
+        localStorage.setItem(`typing_history_${userName}`, JSON.stringify(updatedHistory));
+      }
     } catch (error) {
       console.error(error);
       alert('Error asking coach. Make sure AI_API_KEY is set in your environment.');
@@ -340,7 +346,9 @@ export default function TypingSandbox() {
       };
       const newHistory = [newHistoryItem, ...refineHistory];
       setRefineHistory(newHistory);
-      localStorage.setItem(`refine_history_${userName}`, JSON.stringify(newHistory));
+      if (typeof window !== "undefined") {
+        localStorage.setItem(`refine_history_${userName}`, JSON.stringify(newHistory));
+      }
 
       setRefineResult(data);
     } catch (error) {
@@ -384,11 +392,13 @@ export default function TypingSandbox() {
   };
 
   const handleConfirmLogout = (wipeData: boolean) => {
-    if (wipeData && userName) {
-      localStorage.removeItem(`typing_history_${userName}`);
-      localStorage.removeItem(`refine_history_${userName}`);
+    if (typeof window !== "undefined") {
+      if (wipeData && userName) {
+        localStorage.removeItem(`typing_history_${userName}`);
+        localStorage.removeItem(`refine_history_${userName}`);
+      }
+      localStorage.removeItem("current_user");
     }
-    localStorage.removeItem("current_user");
     setUserName("");
     setNameInput("");
     setActiveTab("practice");
@@ -429,7 +439,9 @@ export default function TypingSandbox() {
               if (nameInput.trim()) {
                 const name = nameInput.trim();
                 setUserName(name);
-                localStorage.setItem("current_user", name);
+                if (typeof window !== "undefined") {
+                  localStorage.setItem("current_user", name);
+                }
               }
             }}
           >
